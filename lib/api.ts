@@ -5,10 +5,19 @@ import { VideoInfo, ApiError } from '@/types';
  * Axios instance pre-configured to call the Laravel backend.
  * The base URL is injected at build time via NEXT_PUBLIC_API_URL.
  */
-let apiBaseUrl = process.env.NEXT_PUBLIC_API_URL || '';
+let apiBaseUrl = process.env.NEXT_PUBLIC_API_URL;
+if (!apiBaseUrl) {
+  apiBaseUrl = process.env.NODE_ENV === 'development' ? 'http://127.0.0.1:8000' : '';
+}
+
 if (typeof window !== 'undefined' && window.location.protocol === 'https:') {
   apiBaseUrl = apiBaseUrl.replace(/^http:/i, 'https:');
 }
+
+// Clean up trailing slashes and '/api' suffix to prevent double-prefix routing issues
+apiBaseUrl = apiBaseUrl.replace(/\/+$/, '').replace(/\/api$/, '');
+
+export { apiBaseUrl };
 
 const apiClient = axios.create({
   baseURL: apiBaseUrl,

@@ -3,6 +3,7 @@
 import React from 'react';
 import { Quality } from '@/types';
 import { buildFilename } from '@/lib/utils';
+import { apiBaseUrl } from '@/lib/api';
 
 interface DownloadButtonProps {
   quality: Quality;
@@ -24,13 +25,7 @@ export default function DownloadButton({ quality, videoTitle, format = 'mp4' }: 
       ? buildFilename(videoTitle, 'audio', 'mp3')
       : buildFilename(videoTitle, quality.label, quality.ext);
 
-    // Construct the backend download proxy URL to bypass CORS and force a download popup
-    let baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000';
-    if (typeof window !== 'undefined' && window.location.protocol === 'https:') {
-      baseUrl = baseUrl.replace(/^http:/i, 'https:');
-    }
-    
-    let proxyUrl = `${baseUrl}/api/download?url=${encodeURIComponent(quality.url)}&title=${encodeURIComponent(filename)}`;
+    let proxyUrl = `${apiBaseUrl}/api/download?url=${encodeURIComponent(quality.url)}&title=${encodeURIComponent(filename)}`;
     if (format === 'mp3') {
       proxyUrl += `&format=mp3`;
     }
