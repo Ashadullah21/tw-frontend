@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { isValidTwitterUrl } from '@/lib/utils';
+import { extractTwitterUrl } from '@/lib/utils';
 
 interface UrlInputProps {
   /** Called when the form is submitted with a valid URL */
@@ -29,22 +29,29 @@ export default function UrlInput({ onSubmit, isLoading }: UrlInputProps) {
       return;
     }
 
-    if (!isValidTwitterUrl(trimmed)) {
+    const extracted = extractTwitterUrl(trimmed);
+    if (!extracted) {
       setValidationError('Only twitter.com and x.com URLs are supported.');
       return;
     }
 
-    onSubmit(trimmed);
+    if (extracted !== trimmed) {
+      setUrl(extracted);
+    }
+
+    onSubmit(extracted);
   };
 
   const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
     // Auto-submit on paste for a snappy UX
     const pasted = e.clipboardData.getData('text').trim();
-    if (isValidTwitterUrl(pasted)) {
+    const extracted = extractTwitterUrl(pasted);
+    if (extracted) {
+      e.preventDefault();
       setValidationError('');
-      setUrl(pasted);
+      setUrl(extracted);
       // Small delay so state updates propagate before submit
-      setTimeout(() => onSubmit(pasted), 50);
+      setTimeout(() => onSubmit(extracted), 50);
     }
   };
 
